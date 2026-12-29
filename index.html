@@ -25,11 +25,13 @@ button,select,textarea{font:inherit;color:inherit}button{cursor:pointer;min-heig
 .go{display:block;position:relative;isolation:isolate;width:100%;color:var(--goink);font-weight:900;font-size:19px;padding:17px 22px;text-align:center;text-decoration:none}
 .go::before{content:"";position:absolute;inset:0 7px;z-index:-1;border-radius:7px;background:linear-gradient(#ff8a4a,#ff6224);box-shadow:inset 0 1px 0 #ffc09a,0 10px 26px -8px #ff6a2b99;transform:skewX(-9deg);transition:transform .12s}
 .go:active::before{transform:skewX(-9deg) scale(.97)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:10px}.duo .go{font-size:17px;line-height:1.4;padding:13px 10px 12px}.duo .go small{display:block;font-weight:700;font-size:14px}@media(max-width:359px){.duo .go{font-size:15px;padding-inline:4px}}.go.alt{color:#fff}.go.alt::before{background:linear-gradient(#1d8177,#125a53);box-shadow:inset 0 1px 0 #5fc4b6,0 10px 26px -8px #0a3d38}.go:disabled{color:var(--sub);cursor:default}.go:disabled::before{background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--line);transform:skewX(-9deg)}
+.cta h2{display:flex;align-items:baseline;gap:10px;text-shadow:0 1px 10px #03100e}.cta h2 small{font-size:15px;font-weight:700;color:#ffc9ab}
 .sub{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);font-weight:700;padding:10px 14px;text-align:center;text-decoration:none;color:var(--ink)}
 .sub svg{flex:none;width:18px;height:18px;fill:var(--go)}
 .note{color:var(--sub);font-size:14px;line-height:1.6}
 .num{font-family:"Barlow Condensed","Zen Kaku Gothic New",sans-serif;font-weight:800;font-style:italic}
-@media(hover:hover){.sub:hover,.pick button:enabled:hover,.rows .f:hover,.lv button:hover{border-color:var(--link)}.go:hover::before{background:linear-gradient(#ff9c63,#ff7236)}}
+@media(hover:hover){.sub:hover,.pick button:enabled:hover,.rows .f:hover,.lv button:hover{border-color:var(--link)}.go:enabled:hover::before,a.go:hover::before{background:linear-gradient(#ff9c63,#ff7236)}.go.alt:enabled:hover::before{background:linear-gradient(#24958a,#176c64)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .hero{position:relative;overflow:hidden;padding-top:env(safe-area-inset-top,0px)}
@@ -83,7 +85,7 @@ textarea,select{width:100%;border:1.5px solid #54776f;border-radius:12px;backgro
 nav{position:fixed;inset:auto 0 0;background:#0b1816;border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}nav div{max-width:640px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr)}nav button{position:relative;min-height:66px;font-size:13px;font-weight:700;color:var(--sub);display:grid;justify-items:center;align-content:center;gap:3px;line-height:1.3}nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}nav [aria-current=page]{color:#ff8a55}nav [aria-current=page]::before{content:"";position:absolute;top:-1.500px;width:46px;height:4px;background:var(--go);transform:skewX(-20deg)}
 @media(max-width:350px){.stats dd{font-size:34px}}
 @media(min-width:560px){.whistle{width:330px;right:0;bottom:-18px}.hero .title p:not(.num){width:auto}}
-@media(min-width:900px){.hero .title{height:330px;padding-top:56px}.hero .in,.top .in,.wide{max-width:980px}.whistle{width:400px;right:10px;bottom:-72px}.hero h1{font-size:112px}.hero .rec,.hero .go,.today .lvs,.today .sw{max-width:520px}.hero.end .rec{margin-inline:auto}.hero.end h1{font-size:36px}.wide .rows{grid-template-columns:1fr 1fr}
+@media(min-width:900px){.hero .title{height:330px;padding-top:56px}.hero .in,.top .in,.wide{max-width:980px}.whistle{width:400px;right:10px;bottom:-72px}.hero h1{font-size:112px}.hero .rec,.hero .duo,.today .lvs,.today .sw{max-width:520px}.hero.end .rec{margin-inline:auto}.hero.end h1{font-size:36px}.wide .rows{grid-template-columns:1fr 1fr}
 .game{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);max-width:1240px;margin:auto}.game .prog{grid-column:1/-1}.game .prog .in{max-width:none}.game .floor{align-self:start;position:sticky;top:48px;margin-left:18px}.game .again{right:0}.game .quiz{max-width:none;width:100%;margin:0;padding-inline:30px}.game .cat{padding-right:0}}
 </style>
 </head>
@@ -163,15 +165,17 @@ const LV=['すべて','初級','中級','上級'],lv=()=>S.o.lv??1,inLv=q=>!lv()
 const choose=(pool,n)=>{const t=dn(),due=pool.filter(q=>S.q[q.i]&&S.q[q.i].d<=t).sort((a,b)=>S.q[a.i].d-S.q[b.i].d),fresh=mix(pool.filter(q=>!S.q[q.i]),rnd(t));
  const by={};fresh.forEach(q=>(by[q.c]=by[q.c]||[]).push(q));const alt=[];while(alt.length<fresh.length)for(const c of mix(Object.keys(by),rnd(t+alt.length)))if(by[c].length)alt.push(by[c].shift());
  const rest=pool.filter(q=>S.q[q.i]&&S.q[q.i].d>t).sort((a,b)=>S.q[a.i].b-S.q[b.i].b||S.q[a.i].d-S.q[b.i].d);return[...due,...alt,...rest].slice(0,n)};
-/* 今日の10問：新しい問題は選んだ級から。解いたことのある問題の復習は、級に関係なく出す */
-const daily=()=>choose(QS.filter(q=>S.q[q.i]||inLv(q)&&(q.c!=='n27'||dn()>=MIX27)),10);
+/* 今日の10問：選んだ級から、新しい問題と、一度解いた問題の復習を別々に出す。2027年の変更は、施行が近づくまで新しい問題に混ぜない */
+const news=()=>QS.filter(q=>inLv(q)&&!S.q[q.i]&&(q.c!=='n27'||dn()>=MIX27)),olds=()=>QS.filter(q=>inLv(q)&&S.q[q.i]),dues=()=>olds().filter(q=>S.q[q.i].d<=dn());
+/* 復習：時期が来た問題だけを出す。1問もなければ、しばらく解いていない順に出す */
+const fresh=()=>choose(news(),10),review=()=>dues().length?choose(dues(),10):olds().sort((a,b)=>S.q[a.i].t-S.q[b.i].t).slice(0,10);
 const record=(q,ok)=>{const t=dn(),r={b:0,n:0,c:0,d:t,...S.q[q.i]};if(ok){if(r.d<=t||!r.n)r.b=Math.min(5,r.b+1)}else r.b=0;if(!ok||r.d<=t||!r.n)r.d=t+IV[r.b];r.n++;if(ok)r.c++;r.t=Date.now();S.q[q.i]=r;S.d[t]=(S.d[t]||0)+1;save()};
 const streak=()=>{let t=dn(),n=0;if(!S.d[t])t--;while(S.d[t]){n++;t--}return n};
 let Z=null,tab='today',draft={text:'',cat:'contact'},gone=null,clock=0;
 const start=(list,name)=>{if(!list.length)return;Z={list:[...list],base:list.length,name,i:0,ok:0,miss:[],retry:new Set()};ask()};
 const ask=()=>{const q=Z.list[Z.i];Z.order=mix(q.a.map((_,i)=>i));Z.pick=null;Z.phase=S.o.fast?'read':'q';drawQuiz();scrollTo(0,0);play()};
 const answer=k=>{if(!Z||Z.phase!=='q')return;clearTimeout(clock);const q=Z.list[Z.i],ok=k===0;Z.pick=k;Z.phase='a';if(!Z.retry.has(Z.i)){if(ok)Z.ok++;else Z.miss.push(q)}Z.was=S.q[q.i]?.b||0;record(q,ok);if(!ok){Z.retry.add(Z.list.length);Z.list.push(q)}drawQuiz();const a=$('.ans');a.focus({preventScroll:true});a.scrollIntoView({block:'nearest',behavior:still.matches?'auto':'smooth'})};
-const keepBox=q=>{const n=S.q[q.i].d-dn();return`<div class="keep"><b>「覚えた」に${Z.was?'入っています':'入りました'}</b><small>${n===1?'あした':n+'日後'}から、復習に出ます</small></div>`};
+const keepBox=q=>{const n=S.q[q.i].d-dn();return`<div class="keep"><b>「覚えた」に${Z.was?'入っています':'入りました'}</b><small>次の復習の時期は、${n===1?'あした':n+'日後'}です</small></div>`};
 const jba=v=>!VIDS[v][3]||VIDS[v][3]==='jba';
 const vlink=(v,c='sub')=>VIDS[v]?`<a class="${c}" href="https://youtu.be/${VIDS[v][0]}" target="_blank" rel="noopener">${jba(v)?'JBA公式動画':'解説動画'}で見る：${VIDS[v][1]}</a>`:'';
 const JBA='https://www.japanbasketball.jp/';
@@ -185,15 +189,15 @@ const drawQuiz=()=>{const q=Z.list[Z.i],a=Z.phase==='a',keep=a&&app.querySelecto
  ${Z.phase==='read'?`<button class="go" data-act="ready">判定する（5秒）</button>`:`${Z.phase==='q'&&S.o.fast?'<div class="tick"><b class="num" aria-hidden="true"></b><div class="bar"><i></i></div></div>':''}<div class="pick">${Z.order.map((k,i)=>`<button data-k="${k}" ${a?'disabled':''} class="${a?(k===0?'yes':k===Z.pick?'no':'dim'):''}"><i class="num">${a&&k===0?'○':a&&k===Z.pick?'✕':i+1}</i><span>${esc(q.a[k])}</span></button>`).join('')}</div>`}
  ${a?`<div class="ans" tabindex="-1" aria-live="polite" style="outline:0"><p class="call ${Z.pick===0?'ok':'ng'}">${Z.pick===0?'正解':Z.pick===null||Z.pick<0?'時間切れ':'ちがいます'}</p>${Z.pick===0?keepBox(q):Z.was?'<p class="note">「覚えた」から外れました。もう一度正解すると戻ります。</p>':''}<p>${esc(q.w)}</p><p class="tip">${esc(q.p)}</p>${q.n?`<p class="n27"><b>2027年4月から</b>${esc(q.n)}</p>`:''}<p class="note">根拠：${esc(q.r)}</p>${rlink(q.t)}${vlink(q.v)}<button class="go" data-act="next">${Z.i+1<Z.list.length?'次の場面へ':'結果を見る'}</button></div>`:''}</div>`;
  if(keep){app.querySelector('.prog').outerHTML=prog;app.querySelector('.quiz').outerHTML=body}else app.innerHTML=`<div class="game">${prog}${scene(q.s)}${body}</div>`};
-const drawEnd=()=>{const m=Z.miss,z=Z;Z={end:1,miss:m};app.innerHTML=`<header class="hero end">${arena}<div class="in title"><h1>${m.length?'試合終了':'全問正解'}</h1><p class="num">${z.ok}<small> / ${z.base}</small></p></div><div class="in cta">${stats()}</div></header><div class="in pad">${m.length?`<h2>最初にまちがえた場面</h2><ul class="rows">${m.map(q=>`<li class="v"><b>${esc(q.q)}</b><p>${esc(q.a[0])}。${esc(q.p)}</p>${vlink(q.v)}</li>`).join('')}</ul><button class="go" data-act="redo">まちがえた${m.length}問をもう一度</button>`:`<p>次は数日あけて、忘れかけたころに出題します。</p>`}<button class="sub" data-act="home">終わる</button></div>`;scrollTo(0,0)};
+const drawEnd=()=>{const m=Z.miss,z=Z;Z={end:1,miss:m};app.innerHTML=`<header class="hero end">${arena}<div class="in title"><h1>${m.length?'試合終了':'全問正解'}</h1><p class="num">${z.ok}<small> / ${z.base}</small></p></div><div class="in cta">${stats()}</div></header><div class="in pad">${m.length?`<h2>最初にまちがえた場面</h2><ul class="rows">${m.map(q=>`<li class="v"><b>${esc(q.q)}</b><p>${esc(q.a[0])}。${esc(q.p)}</p>${vlink(q.v)}</li>`).join('')}</ul><button class="go" data-act="redo">まちがえた${m.length}問をもう一度</button>`:`<p>復習の時期が来たら、「復習問題のみ」に出ます。</p>`}<button class="sub" data-act="home">終わる</button></div>`;scrollTo(0,0)};
 /* ---- 各画面 ---- */
 const stats=()=>`<div class="rec"><dl class="stats num"><div><dt>覚えた</dt><dd>${QS.filter(known).length}<small>/ ${QS.length}</small></dd></div><div><dt>今日</dt><dd>${S.d[dn()]||0}<small>問</small></dd></div><div><dt>連続</dt><dd>${streak()}<small>日</small></dd></div></dl><p>1回正解すると「覚えた」に入ります。まちがえると外れます。</p></div>`;
 const levels=()=>`<div class="lv" role="group" aria-label="級を選ぶ">${[1,2,3,0].map(n=>{const p=QS.filter(q=>!n||q.l===n);return`<button data-lv="${n}" aria-pressed="${lv()===n}">${LV[n]}<span class="num">${p.filter(known).length}<small>/${p.length}</small></span></button>`}).join('')}</div>`;
 const V={
-today(){const set=daily(),t=dn(),left=NEW27-t;
- return`<header class="hero">${arena}<div class="in title"><h1>笛トレ</h1><p>バスケットボールの<wbr>ルールチェック</p>${whistle}</div><div class="in">${stats()}</div><div class="in cta"><button class="go" data-act="daily">今日の10問をはじめる</button></div></header>
- <div class="in today" style="padding-block:20px 26px;display:grid;gap:20px"><div class="lvs"><h2>級を選ぶ</h2>${levels()}<p class="note">新しい問題は、選んだ級から出ます。解いたことのある問題の復習は、級に関係なく出ます。</p></div><button class="sw" role="switch" aria-checked="${!!S.o.fast}" data-act="fast"><span>5秒で判定する<small>場面を見てから、試合のように即決します</small></span><i></i></button></div>
- ${scene(set[0].s)}<div class="in pad preview"><div class="lead-row"><h2>今日の1問目</h2></div><p class="lead">${esc(set[0].q)}</p><button class="sub" data-act="daily">この場面を判定する</button>
+today(){const n=news().length,o=olds().length,d=dues().length,set=n?fresh():review(),t=dn(),left=NEW27-t;
+ return`<header class="hero">${arena}<div class="in title"><h1>笛トレ</h1><p>バスケットボールの<wbr>ルールチェック</p>${whistle}</div><div class="in">${stats()}</div><div class="in cta"><h2>今日の10問<small>${lv()?LV[lv()]:'すべての級'}</small></h2><div class="duo"><button class="go" data-act="fresh" ${n?'':'disabled'}>新しい問題のみ<small>残り${n}問</small></button><button class="go alt" data-act="review" ${o?'':'disabled'}>復習問題のみ<small>${d?`今日の分 ${d}問`:o?`解いた${o}問から`:'まだありません'}</small></button></div></div></header>
+ <div class="in today" style="padding-block:20px 26px;display:grid;gap:20px"><div class="lvs"><h2>級を選ぶ</h2>${levels()}<p class="note">選んだ級から、1回に最大10問出ます。復習問題は、一度解いた問題のうち、復習の時期が来たものです。ないときは、しばらく解いていないものから出ます。</p></div><button class="sw" role="switch" aria-checked="${!!S.o.fast}" data-act="fast"><span>5秒で判定する<small>場面を見てから、試合のように即決します</small></span><i></i></button></div>
+ ${scene(set[0].s)}<div class="in pad preview"><div class="lead-row"><h2>${n?'新しい':'復習の'}1問目</h2></div><p class="lead">${esc(set[0].q)}</p><button class="sub" data-act="${n?'fresh':'review'}">この場面を判定する</button>
  <div class="count">${left>0?`<span class="num">${left}<small>日</small></span><h3>新しい競技規則が始まるまで</h3>`:`<h3 style="grid-column:1/-1">2027年の競技規則が適用されています</h3>`}<p>${left>0?'この問題集は2026年の競技規則に合わせています。2027年4月1日から、アンスポーツマンライクファウルなどが変わります。':'この問題集の本体は2026年の競技規則です。変わった点は「2027年4月から」の欄で確かめてください。'}</p><button class="sub" data-act="read">変更点を文章で読む</button><button class="sub" data-cat="n27" data-all>変更点の問題を解く</button></div></div>`},
 read(){return`<header class="top"><div class="in"><h1>新しい競技規則</h1></div></header><div class="in pad"><p>2027年4月からの変更点を、このアプリの言葉でまとめました。見出しを押すと開きます。</p><div class="rds">${Object.keys(READ).map(k=>`<details class="rd"><summary>${esc(READ[k].h)}</summary><div>${text(k)}</div></details>`).join('')}</div><button class="go" data-cat="n27" data-all>変更点の問題を解く</button><button class="sub" data-tab="today">「今日」に戻る</button></div>`},
 fields(){const row=CATS.map(([c,n])=>[c,n,QS.filter(q=>q.c===c&&inLv(q))]).filter(x=>x[2].length),w=QS.filter(weak);
@@ -210,7 +214,7 @@ memo(){const l=Object.entries(S.m).filter(([,m])=>!m.x).sort((a,b)=>b[1].at-a[1]
 const draw=()=>{Z=null;clearTimeout(clock);app.innerHTML=V[tab]();document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===(tab==='read'?'today':tab)?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));play()};
 const go=t=>{tab=V[t]?t:'today';draw();scrollTo(0,0)};
 const act={
- again:play,quit:()=>go(tab),home:()=>go('today'),daily:()=>start(daily(),'今日'),
+ again:play,quit:()=>go(tab),home:()=>go('today'),fresh:()=>start(fresh(),'新しい問題'),review:()=>start(review(),'復習'),
  fast(){S.o={...S.o,fast:!S.o.fast,t:Date.now()};save();const b=$('[data-act=fast]');b.setAttribute('aria-checked',S.o.fast)},
  ready(){Z.phase='q';drawQuiz2();clock=setTimeout(()=>answer(-1),5000)},
  next(){Z.i++;Z.i<Z.list.length?ask():drawEnd()},redo:()=>start(Z.miss,'復習'),
